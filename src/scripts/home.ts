@@ -218,8 +218,9 @@ function wirePicker() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setStatus('');
-        const lat = Math.round(pos.coords.latitude * 1e4) / 1e4;
-        const lon = Math.round(pos.coords.longitude * 1e4) / 1e4;
+        // Rounded to 2 decimals (about 1 km): enough for air quality, and the exact spot never leaves the browser.
+        const lat = Math.round(pos.coords.latitude * 100) / 100;
+        const lon = Math.round(pos.coords.longitude * 100) / 100;
         load({ ...nearPlace(lat, lon), tz: browserTz() });
       },
       () => setStatus('Location permission was declined.'),

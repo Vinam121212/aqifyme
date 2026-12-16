@@ -1,0 +1,28 @@
+---
+import Base from './Base.astro';
+
+interface Props { title: string; description: string; emoji: string }
+const { title, description, emoji } = Astro.props;
+const updated = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={title} description={description}>
+  <article class="wrap legal">
+    <header class="legal-head">
+      <h1><span aria-hidden="true">{emoji}</span> {title}</h1>
+      <p class="muted">Last updated: {updated}. This is a plain-language summary written for a small, free website. It is not legal advice.</p>
+    </header>
+    <div class="card legal-body"><slot /></div>
+  </article>
+</Base>
+<style is:global>
+  .legal { padding: 2rem 0 1rem; max-width: 860px; }
+  .legal-body h2 { font-size: 1.25rem; margin-top: 1.8rem; }
+  .legal-body h2:first-child { margin-top: 0; }
+  .legal-body ul { padding-left: 1.2rem; }
+  .legal-body li { margin: .35rem 0; }
+  .legal-body table { width: 100%; border-collapse: collapse; margin: .8rem 0 1.2rem; font-size: .92rem; }
+  .legal-body th, .legal-body td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--glass-rim); vertical-align: top; }
+  .legal-body code { font-size: .9em; background: var(--glass-rim); padding: .1rem .35rem; border-radius: 6px; }
+  .checks { list-style: none; padding-left: 0 !important; }
+  .checks li::before { content: '✅ '; }
+</style>

@@ -1,0 +1,24 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../config/site';
+---
+<Legal title="Accessibility" emoji="♿" description="How AQIfyMe works for everyone, known gaps, and how to report a problem.">
+  <h2>Our aim</h2>
+  <p>AQIfyMe aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA.</p>
+  <h2>What works today</h2>
+  <ul class="checks">
+    <li>Everything can be used with a keyboard, with a visible focus outline and a "Skip to content" link.</li>
+    <li>Every form control has a label, and buttons say what they do.</li>
+    <li>The animated sky is decorative; the conditions it shows are also written as text for screen readers.</li>
+    <li>Charts and colour scales have text descriptions, and colours are never the only way information is shown.</li>
+    <li>Animations stop when your device asks for reduced motion.</li>
+    <li>Body text meets AA colour contrast in both the dark and the light theme.</li>
+  </ul>
+  <h2>Known gaps</h2>
+  <ul>
+    <li>Some glass panels over a bright sky can lower contrast for small labels. We are reviewing these.</li>
+    <li>A high-contrast mode and a larger-text option are planned.</li>
+  </ul>
+  <h2>Report a problem</h2>
+  <p>If something doesn't work for you, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the page and what happened. We aim to reply within 7 days.</p>
+</Legal>

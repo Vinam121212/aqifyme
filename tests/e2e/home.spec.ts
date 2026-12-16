@@ -106,3 +106,14 @@ test('sky has a text alternative', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-sky-text]')).toContainText(new RegExp(NOW.category.name, 'i'));
 });
+
+test('"Use my location" sends a rounded point (about 1 km)', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 28.613912, longitude: 77.209021 });
+  const calls = await mockApi(page);
+  await page.goto('/');
+  await expect(page.locator('[data-hero-aqi]')).toHaveText(String(NOW.aqi));
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await expect.poll(() => calls.at(-1)!.searchParams.get('lat')).toBe('28.61');
+  expect(calls.at(-1)!.searchParams.get('lon')).toBe('77.21');
+});

@@ -1,0 +1,14 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../config/site';
+---
+<Legal title="Refund Policy" emoji="💸" description="AQIfyMe is free. How voluntary donations and refunds work.">
+  <h2>AQIfyMe is free</h2>
+  <p>Every feature is free. Nothing is sold, and there are no subscriptions or paid plans.</p>
+  <h2>Donations</h2>
+  <p>You can choose to support the site with a voluntary donation by UPI. A donation is a gift: it unlocks nothing and creates no contract for goods or services.</p>
+  <h2>Mistakes are refunded</h2>
+  <p>If you paid by mistake (a wrong amount, a duplicate payment, or a payment you didn't mean to make), email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> within 30 days of the payment with the date, amount and UPI transaction reference. {SITE.owner} will refund it to the same UPI account, usually within 7 working days.</p>
+  <h2>Other cases</h2>
+  <p>Because donations are voluntary, other refund requests are at the owner's discretion. Write in and we will be reasonable.</p>
+</Legal>

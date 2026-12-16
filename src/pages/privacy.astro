@@ -1,0 +1,53 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../config/site';
+---
+<Legal title="Privacy Policy" emoji="🔒" description="What AQIfyMe collects (almost nothing), why, and your rights under India's DPDP Act and the GDPR.">
+  <h2>Who runs AQIfyMe</h2>
+  <p>AQIfyMe is a free, non-commercial website run by <strong>{SITE.owner}</strong>, an individual based in {SITE.country}. {SITE.owner} decides how the little data described here is handled (the "data fiduciary" under India's Digital Personal Data Protection Act 2023, and the "controller" under the GDPR and UK GDPR). Contact: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+
+  <h2>The short version</h2>
+  <ul class="checks">
+    <li>No accounts, no sign-up, no ads.</li>
+    <li>No analytics or tracking tools of any kind.</li>
+    <li>Nothing is stored on your device unless you press "Allow" on the cookie banner.</li>
+    <li>We never sell or share your data for marketing.</li>
+  </ul>
+
+  <h2>What we handle and why</h2>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">Why</th><th scope="col">Kept</th></tr></thead>
+    <tbody>
+      <tr><td>The place you look up (a city, locality, search term, or map point)</td><td>Every time you view the air for a place</td><td>To fetch the air quality for that place</td><td>Not stored by us. Briefly cached by our host so repeat requests are fast.</td></tr>
+      <tr><td>Your approximate location (rounded to about 1 km)</td><td>Only when you press "Use my location" and your browser asks permission</td><td>To show the air where you are</td><td>Not stored by us. The exact position never leaves your browser.</td></tr>
+      <tr><td>Your saved place, AQI scale and theme</td><td>Only after you press "Allow"</td><td>To remember your choices on this device</td><td>In your browser until you clear it or choose "No thanks" in Cookie settings</td></tr>
+      <tr><td>Technical request data (IP address, browser type, time, page requested)</td><td>Every visit, as with any website</td><td>Our host, Vercel, needs it to deliver pages and stop abuse</td><td>Kept by Vercel for a short period under its own policy</td></tr>
+      <tr><td>Emails you send us</td><td>Only if you write to us</td><td>To reply</td><td>Deleted within 12 months of the conversation ending, unless you ask sooner</td></tr>
+    </tbody>
+  </table>
+  <p>We do not knowingly handle sensitive data such as health records. Any health guidance on the site is general and is not based on information about you.</p>
+
+  <h2>Legal basis</h2>
+  <p>Preferences on your device: your consent, which you can withdraw at any time from "Cookie settings" in the footer. Looking up air quality and delivering the site: the legitimate use of providing the service you asked for. Replying to email: your request.</p>
+
+  <h2>Who else is involved</h2>
+  <ul>
+    <li><strong>Vercel Inc.</strong> (United States) hosts the website and runs our small server code.</li>
+    <li><strong>Open-Meteo</strong> (Switzerland) and the <strong>World Air Quality Index project</strong> (aqicn.org) supply air and weather data. Our server sends them only the coordinates of the place being looked up, never your IP address or anything about you.</li>
+    <li><strong>Your UPI app and bank</strong>, if you choose to donate. The payment happens entirely in your UPI app; AQIfyMe never sees your card, bank or UPI details. The owner's bank receives the payer details that UPI normally shares with a recipient.</li>
+  </ul>
+  <p>Some of these services are outside India or your country. They protect data under their own policies and, where required, standard contractual safeguards.</p>
+
+  <h2>Your rights</h2>
+  <p>Wherever you live, you can ask us to tell you what we hold about you, correct it, or delete it, and you can withdraw consent at any time. Under the GDPR and UK GDPR you can also object, restrict processing and ask for a copy in a portable format. Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will reply within 30 days. Because we keep almost nothing, the answer is usually short.</p>
+  <p>If you are unhappy with our reply you can complain to the Data Protection Board of India, your local data protection authority in the EU, or the Information Commissioner's Office in the UK.</p>
+
+  <h2>Children</h2>
+  <p>AQIfyMe is a general-audience site and collects no personal data from anyone, including children, beyond the technical data every website receives.</p>
+
+  <h2>Security</h2>
+  <p>The site is served only over HTTPS. Our data-source keys are kept on the server and never sent to your browser. No system is perfectly secure, but there is very little here to leak.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will appear on this page with a new "Last updated" date. If we ever start collecting anything new, we will ask first.</p>
+</Legal>

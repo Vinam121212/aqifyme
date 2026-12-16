@@ -1,0 +1,18 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config/site';
+---
+<Legal title="Contact" emoji="✉️" description="How to reach the person behind AQIfyMe.">
+  <p>AQIfyMe is made by <strong>{SITE.owner}</strong>.</p>
+  <p><a class="btn primary" href={`mailto:${SITE.email}`}><Icon name="mail" /> {SITE.email}</a></p>
+  <h2>Good reasons to write</h2>
+  <ul>
+    <li>A reading looks wrong for your area (tell us the place and time).</li>
+    <li>Something is hard to use with a screen reader, keyboard or on your phone.</li>
+    <li>A privacy request: what we hold, corrections, deletion.</li>
+    <li>A refund for a mistaken donation.</li>
+    <li>A school that wants help putting AQIfyMe on a classroom screen.</li>
+  </ul>
+  <p class="muted">This is a one-person project, so replies can take a few days.</p>
+</Legal>

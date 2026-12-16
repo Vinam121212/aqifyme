@@ -1,0 +1,36 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../config/site';
+---
+<Legal title="Terms of Use" emoji="📜" description="The simple rules for using AQIfyMe.">
+  <h2>About these terms</h2>
+  <p>AQIfyMe is a free website run by <strong>{SITE.owner}</strong> in {SITE.country}. By using it you agree to these terms. If you don't agree, please don't use the site.</p>
+
+  <h2>Information only, not medical or emergency advice</h2>
+  <p>Readings, forecasts and tips are estimates for general information. They are not medical advice and must not be used for emergencies or safety-critical decisions. If you have symptoms or a health condition, talk to a doctor. For official air-quality alerts, follow your government's sources, such as CPCB's SAMEER app in India.</p>
+
+  <h2>Accuracy</h2>
+  <p>Air quality comes from a computer model (Open-Meteo, using Copernicus CAMS data) and, where available, a nearby monitoring station (via aqicn.org). Both can be delayed, missing or wrong. The site is provided "as is", without any promise that it is accurate, complete or always available.</p>
+
+  <h2>Fair use</h2>
+  <ul>
+    <li>Use the site and its API for personal, educational or non-commercial purposes.</li>
+    <li>Don't overload, scrape at high volume, or try to break the site or its server code.</li>
+    <li>The data sources have their own terms (see <a href="/about#sources">About</a>); those apply too.</li>
+  </ul>
+
+  <h2>Donations</h2>
+  <p>Supporting AQIfyMe is voluntary and unlocks nothing extra. See the <a href="/refunds">refund policy</a>.</p>
+
+  <h2>Liability</h2>
+  <p>As far as the law allows, {SITE.owner} is not liable for any loss or damage arising from using, or being unable to use, AQIfyMe. Nothing in these terms limits rights you have under consumer law that cannot be limited.</p>
+
+  <h2>Content and trademarks</h2>
+  <p>The AQIfyMe name, design and text belong to {SITE.owner}. Data belongs to its providers and is used under their licences. Emoji are rendered by your device's own font.</p>
+
+  <h2>Law</h2>
+  <p>These terms are governed by the laws of India. Disputes go to the courts where {SITE.owner} lives in India, unless the law of your country gives you the right to use your local courts.</p>
+
+  <h2>Changes and contact</h2>
+  <p>We may update these terms; the date above shows the latest version. Questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+</Legal>
