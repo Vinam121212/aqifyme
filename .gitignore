@@ -10,3 +10,7 @@ playwright-report/
 .DS_Store
 .vercel
 .env*
+
+# iCloud sync conflict copies (e.g. "now 2.py")
+* 2.*
+* 2

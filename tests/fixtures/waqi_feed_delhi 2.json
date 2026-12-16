@@ -1,6 +1,0 @@
-{"status": "ok", "data": {
-  "aqi": 168, "idx": 2556, "dominentpol": "pm25",
-  "city": {"geo": [28.6328, 77.2197], "name": "Connaught Place, Delhi, India", "url": "https://aqicn.org/city/delhi/connaught-place"},
-  "iaqi": {"pm25": {"v": 168}, "pm10": {"v": 112}, "no2": {"v": 21}, "o3": {"v": 9}, "so2": {"v": 3}, "co": {"v": 6}},
-  "time": {"s": "2026-12-16 18:00:00", "tz": "+05:30"}
-}, "_meta": {"hand_made": true, "note": "Shape of WAQI /feed/@uid/ for tests; no token was available when recording."}}
