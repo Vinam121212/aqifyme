@@ -46,7 +46,12 @@ const year = new Date().getFullYear();
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot name="background" />
-    <header class="site-header wrap" data-over-sky>
+    <svg class="sr-only" aria-hidden="true" focusable="false"><filter id="glass-refract" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="n" />
+      <feGaussianBlur in="n" stdDeviation="2" result="nb" />
+      <feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G" />
+    </filter></svg>
+    <header class="site-header wrap glass glass-x" data-over-sky>
       <a class="brand" href="/" aria-label="AQIfyMe home">
         <span class="brand-mark" aria-hidden="true">🌤️</span>
         <span class="brand-name"><span class="a">AQI</span><span class="f">fy</span><span class="m">Me</span></span>
@@ -71,19 +76,21 @@ const year = new Date().getFullYear();
     <slot name="end" />
     <script>
       import { initTheme } from '../scripts/theme';
+      import { initGlass } from '../scripts/glass';
       initTheme();
+      initGlass();
     </script>
   </body>
 </html>
 
 <style is:global>
-  .site-header { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 0; position: relative; z-index: 2; }
+  .site-header { display: flex; align-items: center; gap: 1rem; padding: .55rem .7rem .55rem 1.1rem; position: sticky; top: .6rem; z-index: 20; margin-top: .6rem; border-radius: 999px; }
   .brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; font-weight: 850; font-size: 1.35rem; letter-spacing: -.03em; }
   .brand-mark { font-size: 1.6rem; filter: drop-shadow(0 0 10px var(--accent-2)); }
   .brand-name .a { color: var(--fg); } .brand-name .f { color: var(--neon-pink); } .brand-name .m { color: var(--neon-cyan); }
   .site-header nav { margin-left: auto; display: flex; gap: 1.1rem; font-weight: 600; }
   .site-header nav a { text-decoration: none; padding: .3rem .2rem; }
-  body:has(.sky) .site-header { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  body:has(.sky) .site-header { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); --glass: rgba(16, 8, 36, .52); --glass-hi: rgba(60, 40, 110, .58); --glass-lo: rgba(10, 4, 24, .5); }
   body:has(.sky) .brand-name .a { color: #fff; }
   .theme-toggle { padding: .55rem; min-width: 44px; min-height: 44px; justify-content: center; }
   [data-theme='dark'] .when-light, [data-theme='light'] .when-dark { display: none; }

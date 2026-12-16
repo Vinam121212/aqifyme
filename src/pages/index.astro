@@ -22,14 +22,14 @@ import LocationPicker from '../components/LocationPicker.astro';
 
     <LocationPicker />
 
-    <section class="card hourly-card" aria-labelledby="hourly-h">
+    <section class="card glass-x hourly-card" aria-labelledby="hourly-h">
       <p class="summary" data-outlook><Skeleton /><Skeleton w="60%" /></p>
       <h2 class="label" id="hourly-h">🕒 Hourly forecast</h2>
       <div class="hours" data-hours tabindex="0" role="region" aria-label="Hourly AQI, next 24 hours"><Skeleton h="5.5rem" /></div>
     </section>
 
     <section class="bento" aria-label="Today's details">
-      <div class="card daily" aria-labelledby="daily-h">
+      <div class="card glass-x daily" aria-labelledby="daily-h">
         <h2 class="label" id="daily-h">📅 Daily AQI forecast</h2>
         <div data-daily><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /></div>
         <p class="muted small">Bars show each day's low → high AQI. The white dot is now.</p>
@@ -39,7 +39,7 @@ import LocationPicker from '../components/LocationPicker.astro';
       </div>
     </section>
 
-    <section class="card scale-card" aria-labelledby="scale-h">
+    <section class="card glass-x scale-card" aria-labelledby="scale-h">
       <h2 class="label" id="scale-h">🌈 AQI scale</h2>
       <div data-scale><Skeleton h="1.2rem" /></div>
     </section>
