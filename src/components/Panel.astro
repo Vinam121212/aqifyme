@@ -17,7 +17,7 @@ import Icon from './Icon.astro';
 </dialog>
 
 <style is:global>
-  .panel { width: min(980px, 100% - 1.5rem); max-height: min(88vh, 100% - 1.5rem); padding: 0; color: var(--fg); overflow: hidden;
+  .panel { position: fixed; width: min(980px, 100% - 1.5rem); max-height: min(88vh, 100% - 1.5rem); padding: 0; color: var(--fg); overflow: hidden;
     border-radius: calc(var(--radius) + 6px); display: none; flex-direction: column; }
   .panel[open] { display: flex; animation: panel-in .45s var(--ease); }
   .panel::backdrop { background: rgba(6, 2, 16, .55); backdrop-filter: blur(6px) saturate(140%); }
@@ -40,6 +40,7 @@ import Icon from './Icon.astro';
   .xstat small { color: var(--muted); }
   .xsec { margin: 0 0 1.3rem; }
   .xsec h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .6rem; }
+  .xsec h3 .u { text-transform: none; letter-spacing: 0; }
   .xgrid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 1.4rem; }
   .xnote { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; }
   .xlist { margin: 0; padding: 0; list-style: none; } .xlist li { padding: .3rem 0 .3rem 1.6rem; position: relative; }
