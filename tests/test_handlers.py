@@ -91,3 +91,15 @@ def test_http_glue_serves_json():
         assert r.headers["Content-Type"].startswith("application/json")
         assert json.loads(r.read()) == {"q": {"a": "1", "b": "two"}}
     srv.server_close()
+
+
+def test_vercel_entry_points_are_handler_classes():
+    import importlib.util
+    from http.server import BaseHTTPRequestHandler
+
+    from conftest import ROOT
+    for name in ("places", "search", "now"):
+        spec = importlib.util.spec_from_file_location(f"api_{name}", ROOT / "api" / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        assert isinstance(mod.handler, type) and issubclass(mod.handler, BaseHTTPRequestHandler)

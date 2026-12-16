@@ -1,6 +1,12 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "buildCommand": "astro build",
   "outputDirectory": "dist",
-  "functions": { "api/*.py": { "maxDuration": 30 } }
+  "functions": {
+    "api/**/*.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,scripts/**,docs/**,node_modules/**,dist/**,public/**,src/**,.venv/**,**/test_*.py}"
+    }
+  }
 }
