@@ -14,6 +14,7 @@ WX_URL = "https://api.open-meteo.com/v1/forecast"
 GEO_URL = "https://geocoding-api.open-meteo.com/v1/search"
 WAQI_URL = "https://api.waqi.info"
 MAX_STATION_KM = 20
+TIMEOUT = (3, 6)  # (connect, read) seconds; keeps the worst case well inside Vercel's 30 s limit
 
 HOURLY_VARS = ["pm2_5", "pm10", "carbon_monoxide", "carbon_dioxide", "nitrogen_dioxide", "sulphur_dioxide", "ozone",
                "dust", "us_aqi", "us_aqi_pm2_5", "us_aqi_pm10", "uv_index"]
@@ -31,7 +32,7 @@ class UpstreamError(Exception):
     """An upstream data service failed or timed out."""
 
 
-def _get(url, params, timeout=12, retries=1):
+def _get(url, params, timeout=TIMEOUT, retries=0):
     for attempt in range(retries + 1):
         try:
             r = _session.get(url, params=params, timeout=timeout)
@@ -52,7 +53,7 @@ def _hourly_frame(payload) -> pd.DataFrame:
 def fetch_hourly(lat, lon, tz) -> pd.DataFrame:
     """Hourly pollutants for the past 3 days and the next 4, with CPCB AQI columns."""
     payload = _get(AQ_URL, {"latitude": lat, "longitude": lon, "hourly": ",".join(HOURLY_VARS),
-                            "past_days": 3, "forecast_days": 4, "timezone": tz})
+                            "past_days": 3, "forecast_days": 4, "timezone": tz}, retries=1)
     return add_cpcb_aqi(_hourly_frame(payload))
 
 

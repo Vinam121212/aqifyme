@@ -94,3 +94,22 @@ def test_ttl_cache_expires(monkeypatch):
     clock[0] += 11
     assert f(2) == 4
     assert calls == [2, 2]
+
+
+def test_optional_fetches_do_not_retry(monkeypatch):
+    calls = []
+
+    def boom(url, params=None, timeout=None):
+        calls.append(timeout)
+        raise requests.Timeout("slow")
+    monkeypatch.setattr(data._session, "get", boom)
+    with pytest.raises(data.UpstreamError):
+        data.fetch_weather(1.0, 2.0, "UTC")
+    assert len(calls) == 1
+    assert calls[0] == data.TIMEOUT and sum(data.TIMEOUT) <= 10
+
+
+def test_requirements_pin_tzdata_and_pandas():
+    from conftest import ROOT
+    req = (ROOT / "requirements.txt").read_text()
+    assert "tzdata" in req and "pandas>=2.2,<4" in req

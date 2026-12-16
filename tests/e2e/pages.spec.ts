@@ -36,3 +36,10 @@ test('legal pages are reachable from the footer', async ({ page }) => {
   await page.locator('footer').getByRole('link', { name: 'Terms' }).click();
   await expect(page).toHaveURL(/\/terms$/);
 });
+
+test('privacy page describes what is really sent', async ({ page }) => {
+  await page.goto('/privacy');
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/map point/i);
+  expect(text).toMatch(/search text/i);
+});

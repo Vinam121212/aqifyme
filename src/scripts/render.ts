@@ -13,7 +13,7 @@ export interface Now {
   cigarettes: number | null; since_yesterday: number | null;
   weather: { temp: number | null; feels_like: number | null; humidity: number | null; wind_speed: number | null; wind_dir: number | null;
     visibility_km: number | null; uv: number | null; uv_label: string | null; uv_colour: string | null; uv_advice: string | null;
-    emoji: string; text: string; rain_chance_12h: number | null; is_day: boolean };
+    emoji: string; text: string; rain_chance_12h: number | null; is_day: boolean | null };
   pollen: { level: string; colour: string; main: string; grains: number | null } | null;
   sky: Record<string, number | boolean>;
   station: { name: string; distance_km: number | null; aqi: number | null; category: string; colour: string; pm2_5: number | null; time: string; url: string | null } | null;
@@ -55,7 +55,9 @@ export function heroTime(n: Now) {
 }
 
 export function skyText(n: Now) {
-  return `The background sky shows ${n.category.name.toLowerCase()} air ${n.weather.is_day ? 'by day' : 'at night'}, with ${n.weather.text.toLowerCase()} weather.`;
+  const when = n.weather.is_day === null ? '' : n.weather.is_day ? ' by day' : ' at night';
+  const wx = n.weather.text === '—' ? '' : `, with ${n.weather.text.toLowerCase()} weather`;
+  return `The background sky shows ${n.category.name.toLowerCase()} air${when}${wx}.`;
 }
 
 export function hours(n: Now) {

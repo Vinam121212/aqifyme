@@ -125,3 +125,28 @@ def test_us_scale(patch):
     f = frame("om_aq_delhi.json")
     assert out["aqi"] == round(f.loc[NOW, "us_aqi"])
     assert out["scale_categories"][2]["name"] == "Unhealthy for Sensitive Groups"
+
+
+def test_fetches_run_in_parallel(patch, monkeypatch):
+    import time
+    patch()
+    slow = lambda f: (lambda *a: (time.sleep(0.3), f(*a))[1])
+    for name in ("fetch_hourly", "fetch_weather", "fetch_pollen", "station_reading"):
+        monkeypatch.setattr(data, name, slow(getattr(data, name)))
+    t0 = time.monotonic()
+    summary.build_now(*DELHI, "cpcb", now=NOW)
+    assert time.monotonic() - t0 < 0.6
+
+
+def test_missing_weather_is_not_invented(patch, monkeypatch):
+    patch()
+    monkeypatch.setattr(data, "fetch_weather", lambda *a: (_ for _ in ()).throw(data.UpstreamError("down")))
+    w = summary.build_now(*DELHI, "cpcb", now=NOW)["weather"]
+    assert w["text"] == "—" and w["is_day"] is None and w["temp"] is None
+
+
+def test_no_current_aqi_gives_no_outlook(patch):
+    f = frame("om_aq_delhi.json")
+    f.loc[f.index <= NOW, ["in_aqi", "us_aqi"]] = np.nan
+    patch(hourly=f)
+    assert summary.build_now(*DELHI, "cpcb", now=NOW)["outlook"]["kind"] == "none"

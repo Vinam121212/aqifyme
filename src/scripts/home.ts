@@ -19,6 +19,11 @@ let request = 0;
 
 const browserTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
+function validTz(tz: string | null | undefined): tz is string {
+  if (!tz) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; }
+}
+
 function dist(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   const r = (d: number) => (d * Math.PI) / 180;
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
@@ -59,7 +64,7 @@ function placeFromUrl(): Place | null {
     if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
       const p = nearPlace(lat, lon, q.get('name') ?? undefined);
       const tz = q.get('tz');
-      return tz ? { ...p, tz } : p;
+      return validTz(tz) ? { ...p, tz } : p;
     }
   }
   const loc = q.get('loc');
@@ -75,7 +80,7 @@ function placeFromUrl(): Place | null {
 function savedPlace(): Place | null {
   try {
     const p = JSON.parse(prefGet('aqf_place') ?? 'null');
-    return p && typeof p.lat === 'number' && typeof p.lon === 'number' && typeof p.tz === 'string' ? p : null;
+    return p && typeof p.lat === 'number' && typeof p.lon === 'number' && validTz(p.tz) ? p : null;
   } catch { return null; }
 }
 
@@ -108,7 +113,16 @@ function fillPicker(p: Place) {
 
 function setStatus(msg: string) { $('#picker-status').textContent = msg; }
 
+function clearReading(p: Place | null) {
+  if (p) $('[data-hero-place]').textContent = p.name;
+  $('[data-hero-zone]').textContent = p ? `📍 ${p.zone}` : '';
+  $('[data-hero-aqi]').textContent = '—';
+  $('[data-hero-category]').textContent = 'No reading';
+  for (const sel of ['[data-hero-hl]', '[data-hero-station]', '[data-hero-time]', '[data-sky-text]', '[data-outlook]', '[data-hours]', '[data-daily]', '[data-tiles]', '[data-scale]', '[data-pollutants]']) $(sel).innerHTML = '';
+}
+
 function showError(message: string) {
+  clearReading(current);
   $('[data-error]').innerHTML = `<div class="card error-box" role="alert"><p style="margin:0">😵 ${R.esc(message)}</p>
     <button class="btn" type="button" data-retry>Retry <span class="arrow" aria-hidden="true">↻</span></button></div>`;
   $('[data-hero]').setAttribute('aria-busy', 'false');
@@ -142,8 +156,6 @@ async function load(p: Place) {
   const id = ++request;
   fillPicker(p);
   syncUrl(p);
-  prefSet('aqf_place', JSON.stringify(p));
-  prefSet('aqf_scale', scale);
   $('[data-hero]').setAttribute('aria-busy', 'true');
   const url = `/api/now?lat=${p.lat}&lon=${p.lon}&tz=${encodeURIComponent(p.tz)}&scale=${scale}`;
   try {
@@ -152,6 +164,8 @@ async function load(p: Place) {
     if (id !== request) return;
     if (!res.ok) { showError(body.error ?? 'Something went wrong on our side. Please try again.'); return; }
     render(p, body as R.Now);
+    prefSet('aqf_place', JSON.stringify(p));
+    prefSet('aqf_scale', scale);
   } catch {
     if (id === request) showError("We couldn't reach AQIfyMe. Check your connection and try again.");
   }
@@ -174,6 +188,7 @@ function wirePicker() {
   const input = $<HTMLInputElement>('#search');
   const list = $<HTMLUListElement>('#search-results');
   let timer = 0;
+  let searchId = 0;
   let results: Place[] = [];
   const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   const choose = (i: number) => { const p = results[i]; if (p) { close(); input.value = ''; load(p); } };
@@ -182,9 +197,13 @@ function wirePicker() {
     const q = input.value.trim();
     if (q.length < 2) { close(); return; }
     timer = window.setTimeout(async () => {
+      const id = ++searchId;
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-        const body = await res.json();
+        const body = await res.json().catch(() => ({}));
+        if (id !== searchId) return;
+        if (!res.ok) { close(); setStatus(body.error ?? "Search isn't available right now."); return; }
+        setStatus('');
         results = (body.results ?? []).map((r: { name: string; label: string; admin: string; country: string; lat: number; lon: number; tz: string }) =>
           ({ name: r.name, zone: [r.admin, r.country].filter(Boolean).join(', ') || r.name, lat: r.lat, lon: r.lon, tz: r.tz }));
         list.innerHTML = results.length
@@ -192,7 +211,7 @@ function wirePicker() {
           : '<li role="option" aria-disabled="true">No places found</li>';
         list.hidden = false;
         input.setAttribute('aria-expanded', 'true');
-      } catch { setStatus("Search isn't available right now."); }
+      } catch { if (id === searchId) { close(); setStatus("Search isn't available right now."); } }
     }, 300);
   });
   list.addEventListener('click', (e) => {

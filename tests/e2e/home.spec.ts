@@ -117,3 +117,40 @@ test('"Use my location" sends a rounded point (about 1 km)', async ({ page, cont
   await expect.poll(() => calls.at(-1)!.searchParams.get('lat')).toBe('28.61');
   expect(calls.at(-1)!.searchParams.get('lon')).toBe('77.21');
 });
+
+test('a failed load does not keep the previous place\'s reading', async ({ page }) => {
+  let n = 0;
+  await mockApi(page, { now: () => (n++ === 0 ? { status: 200, body: NOW } : { status: 502, body: { error: "The air-quality service isn't answering right now. Please try again in a minute." } }) });
+  await page.goto('/');
+  await expect(page.locator('[data-hero-aqi]')).toHaveText(String(NOW.aqi));
+  await page.getByLabel('City').selectOption('London');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('[data-hero-place]')).toHaveText('Westminster');
+  await expect(page.locator('[data-hero-aqi]')).toHaveText('—');
+  await expect(page.locator('[data-tile="cig"]')).toHaveCount(0);
+});
+
+test('a bad timezone in a shared link falls back to a valid one', async ({ page }) => {
+  const calls = await mockApi(page);
+  await page.goto('/?near=28.6,77.2&name=Test&tz=Bad/Zone');
+  await expect(page.locator('[data-hero-aqi]')).toHaveText(String(NOW.aqi));
+  expect(calls.at(-1)!.searchParams.get('tz')).toBe('Asia/Kolkata');
+});
+
+test('a place is only remembered after it loads', async ({ page }) => {
+  await mockApi(page, { now: () => ({ status: 400, body: { error: "That location doesn't look right. Pick a place from the list or search again." } }) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Allow' }).click();
+  await page.getByLabel('City').selectOption('London');
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('aqf_place'))).toBeNull();
+});
+
+test('search shows errors instead of "No places found"', async ({ page }) => {
+  await mockApi(page);
+  await page.route('**/api/search**', (r) => r.fulfill({ status: 502, json: { error: "The air-quality service isn't answering right now. Please try again in a minute." } }));
+  await page.goto('/');
+  await page.getByLabel('Search any place').fill('Pune');
+  await expect(page.locator('#picker-status')).toContainText("isn't answering");
+  await expect(page.getByText('No places found')).toHaveCount(0);
+});

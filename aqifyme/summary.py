@@ -1,5 +1,6 @@
 """Everything the home page shows, extracted from the old app's render_live (same rules, JSON-safe output)."""
 import math
+from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
 
 import numpy as np
@@ -68,7 +69,7 @@ def _cat(value, standard):
 
 def _outlook(future: pd.DataFrame, col: str, aqi_now, standard) -> dict:
     nxt = future.head(12)[col].dropna()
-    if nxt.empty:
+    if nxt.empty or aqi_now is None:
         return {"kind": "none", "category": None, "time": None, "value": None, "low": None, "high": None}
     cur_lvl = category(aqi_now, standard)[3]
     peak_t, peak_v = nxt.idxmax(), nxt.max()
@@ -85,7 +86,11 @@ def _outlook(future: pd.DataFrame, col: str, aqi_now, standard) -> dict:
 
 def _weather(weather: dict, now: pd.Timestamp) -> dict:
     w = weather.get("current", {}) or {}
-    emoji, text = wmo(w.get("weather_code"), bool(w.get("is_day", 1)))
+    if w.get("weather_code") is None:
+        emoji, text, is_day = "🌡️", "—", None
+    else:
+        is_day = bool(w.get("is_day", 1))
+        emoji, text = wmo(w.get("weather_code"), is_day)
     uv = _num(w.get("uv_index"))
     uv_label, uv_colour, uv_advice = uv_level(uv)
     rain = None
@@ -100,7 +105,7 @@ def _weather(weather: dict, now: pd.Timestamp) -> dict:
             "wind_dir": _int(w.get("wind_direction_10m")), "visibility_km": None if vis is None else round(vis / 1000, 1),
             "uv": _round(uv), "uv_label": uv_label if uv is not None else None,
             "uv_colour": uv_colour if uv is not None else None, "uv_advice": uv_advice or None,
-            "emoji": emoji, "text": text, "rain_chance_12h": rain, "is_day": bool(w.get("is_day", 1))}
+            "emoji": emoji, "text": text, "rain_chance_12h": rain, "is_day": is_day}
 
 
 def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "cpcb",
@@ -108,12 +113,19 @@ def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "c
     standard, col = STANDARD[scale], COLUMN[scale]
     local_now = now if now is not None else _utcnow().tz_convert(tz).tz_localize(None)
 
-    hourly = data.fetch_hourly(lat, lon, tz)
-    try:
-        weather = data.fetch_weather(lat, lon, tz)
-    except data.UpstreamError:
-        weather = {}
-    stn = data.station_reading(lat, lon)
+    # The four upstream calls run in parallel so the slowest one, not their sum, sets the response time.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_hourly = pool.submit(data.fetch_hourly, lat, lon, tz)
+        f_weather = pool.submit(data.fetch_weather, lat, lon, tz)
+        f_pollen = pool.submit(data.fetch_pollen, lat, lon, tz)
+        f_station = pool.submit(data.station_reading, lat, lon)
+        hourly = f_hourly.result()
+        try:
+            weather = f_weather.result()
+        except data.UpstreamError:
+            weather = {}
+        pollen = f_pollen.result()
+        stn = f_station.result()
     hour_now = local_now.floor("h")
     correction = None
     if stn:
@@ -158,7 +170,6 @@ def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "c
                            "unit": meta.get("unit", "µg/m³"), "value": _round(cur.get(key)),
                            "sub_index": _int(cur.get(f"si_{key}")), "who": meta.get("who")})
 
-    pollen = data.fetch_pollen(lat, lon, tz)
     pollen_out = None
     if pollen:
         k, v = max(pollen.items(), key=lambda kv: kv[1])

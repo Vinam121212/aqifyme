@@ -18,7 +18,7 @@ import { SITE } from '../config/site';
   <table>
     <thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">Why</th><th scope="col">Kept</th></tr></thead>
     <tbody>
-      <tr><td>The place you look up (a city, locality, search term, or map point)</td><td>Every time you view the air for a place</td><td>To fetch the air quality for that place</td><td>Not stored by us. Briefly cached by our host so repeat requests are fast.</td></tr>
+      <tr><td>The place you look up (a city, locality, a point from "Use my location", or your search text)</td><td>Every time you view the air for a place</td><td>To fetch the air quality for that place</td><td>Not stored by us. Briefly cached by our host so repeat requests are fast.</td></tr>
       <tr><td>Your approximate location (rounded to about 1 km)</td><td>Only when you press "Use my location" and your browser asks permission</td><td>To show the air where you are</td><td>Not stored by us. The exact position never leaves your browser.</td></tr>
       <tr><td>Your saved place, AQI scale and theme</td><td>Only after you press "Allow"</td><td>To remember your choices on this device</td><td>In your browser until you clear it or choose "No thanks" in Cookie settings</td></tr>
       <tr><td>Technical request data (IP address, browser type, time, page requested)</td><td>Every visit, as with any website</td><td>Our host, Vercel, needs it to deliver pages and stop abuse</td><td>Kept by Vercel for a short period under its own policy</td></tr>
@@ -33,7 +33,7 @@ import { SITE } from '../config/site';
   <h2>Who else is involved</h2>
   <ul>
     <li><strong>Vercel Inc.</strong> (United States) hosts the website and runs our small server code.</li>
-    <li><strong>Open-Meteo</strong> (Switzerland) and the <strong>World Air Quality Index project</strong> (aqicn.org) supply air and weather data. Our server sends them only the coordinates of the place being looked up, never your IP address or anything about you.</li>
+    <li><strong>Open-Meteo</strong> (Switzerland) and the <strong>World Air Quality Index project</strong> (aqicn.org) supply air and weather data. Our server sends them only the coordinates of the place being looked up and, when you search, your search text. It never sends your IP address or anything else about you.</li>
     <li><strong>Your UPI app and bank</strong>, if you choose to donate. The payment happens entirely in your UPI app; AQIfyMe never sees your card, bank or UPI details. The owner's bank receives the payer details that UPI normally shares with a recipient.</li>
   </ul>
   <p>Some of these services are outside India or your country. They protect data under their own policies and, where required, standard contractual safeguards.</p>
