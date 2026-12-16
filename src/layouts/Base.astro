@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { FOOTER_LINKS, SITE } from '../config/site';
+
+interface Props { title: string; description?: string; path?: string }
+const { title, description = SITE.description, path = Astro.url.pathname } = Astro.props;
+const fullTitle = title === SITE.name ? `${SITE.name} · Live air quality` : `${title} · ${SITE.name}`;
+const canonical = new URL(path, SITE.url).href;
+const og = new URL('/og.png', SITE.url).href;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#07060b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { if (JSON.parse(localStorage.getItem('aqf_consent') || 'null')?.preferences) t = localStorage.getItem('aqf_theme'); } catch {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="background" />
+    <header class="site-header wrap">
+      <a class="brand" href="/" aria-label="AQIfyMe home">
+        <span class="brand-mark" aria-hidden="true">🌤️</span>
+        <span class="brand-name"><span class="a">AQI</span><span class="f">fy</span><span class="m">Me</span></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/">Live air</a>
+        <a href="/about">About</a>
+      </nav>
+      <button class="btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+        <span class="when-dark"><Icon name="sun" /></span><span class="when-light"><Icon name="moon" /></span>
+      </button>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer wrap">
+      <nav aria-label="Legal and info">
+        {FOOTER_LINKS.map((l) => <a href={l.href}>{l.label}</a>)}
+        <button type="button" class="linklike" data-cookie-settings>Cookie settings</button>
+      </nav>
+      <p class="muted">© {year} {SITE.owner}. Air data: Open-Meteo (CAMS) and WAQI stations. Information only, not medical advice.</p>
+    </footer>
+    <slot name="end" />
+    <script>
+      import { initTheme } from '../scripts/theme';
+      initTheme();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .site-header { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 0; position: relative; z-index: 2; }
+  .brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; font-weight: 850; font-size: 1.35rem; letter-spacing: -.03em; }
+  .brand-mark { font-size: 1.6rem; filter: drop-shadow(0 0 10px var(--accent-2)); }
+  .brand-name .a { color: var(--fg); } .brand-name .f { color: var(--neon-pink); } .brand-name .m { color: var(--neon-cyan); }
+  .site-header nav { margin-left: auto; display: flex; gap: 1.1rem; font-weight: 600; }
+  .site-header nav a { text-decoration: none; padding: .3rem .2rem; }
+  .theme-toggle { padding: .55rem; min-width: 44px; min-height: 44px; justify-content: center; }
+  [data-theme='dark'] .when-light, [data-theme='light'] .when-dark { display: none; }
+  .site-footer { position: relative; z-index: 2; padding: 2.5rem 0 3rem; font-size: .9rem; }
+  .site-footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: .8rem; }
+  .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  main { position: relative; z-index: 1; outline: none; }
+</style>
