@@ -1,0 +1,11 @@
+---
+interface Props { h?: string; w?: string; class?: string }
+const { h = '1rem', w = '100%', class: cls = '' } = Astro.props;
+---
+<span class={`skeleton ${cls}`} data-skeleton style={`--h:${h};--w:${w}`} aria-hidden="true"></span>
+<style is:global>
+  .skeleton { display: block; height: var(--h); width: var(--w); border-radius: 12px; margin: .35rem 0;
+    background: linear-gradient(90deg, var(--glass-rim) 25%, rgba(255,255,255,.22) 45%, var(--glass-rim) 65%);
+    background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+</style>

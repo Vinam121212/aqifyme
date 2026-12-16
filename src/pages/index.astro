@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Sky from '../components/Sky.astro';
+import Skeleton from '../components/Skeleton.astro';
+import LocationPicker from '../components/LocationPicker.astro';
+---
+<Base title="AQIfyMe">
+  <Sky slot="background" />
+  <div class="wrap home">
+    <section class="hero" aria-labelledby="hero-place" aria-live="polite" aria-busy="true" data-hero>
+      <p class="hero-zone" data-hero-zone><Skeleton w="12rem" /></p>
+      <h1 class="hero-loc" id="hero-place" data-hero-place><Skeleton h="2.2rem" w="16rem" /></h1>
+      <div class="hero-aqi" data-hero-aqi><Skeleton h="6rem" w="10rem" /></div>
+      <p class="hero-cat" data-hero-category><Skeleton w="9rem" /></p>
+      <p class="hero-hl" data-hero-hl></p>
+      <div data-hero-station></div>
+      <p class="hero-time muted" data-hero-time></p>
+      <p class="sr-only" data-sky-text></p>
+    </section>
+
+    <div data-error></div>
+
+    <LocationPicker />
+
+    <section class="card hourly-card" aria-labelledby="hourly-h">
+      <p class="summary" data-outlook><Skeleton /><Skeleton w="60%" /></p>
+      <h2 class="label" id="hourly-h">🕒 Hourly forecast</h2>
+      <div class="hours" data-hours tabindex="0" role="region" aria-label="Hourly AQI, next 24 hours"><Skeleton h="5.5rem" /></div>
+    </section>
+
+    <section class="bento" aria-label="Today's details">
+      <div class="card daily" aria-labelledby="daily-h">
+        <h2 class="label" id="daily-h">📅 Daily AQI forecast</h2>
+        <div data-daily><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /></div>
+        <p class="muted small">Bars show each day's low → high AQI. The white dot is now.</p>
+      </div>
+      <div class="tiles" data-tiles>
+        {Array.from({ length: 9 }).map(() => <div class="card tile"><Skeleton w="60%" /><Skeleton h="2rem" w="40%" /><Skeleton /></div>)}
+      </div>
+    </section>
+
+    <section class="card scale-card" aria-labelledby="scale-h">
+      <h2 class="label" id="scale-h">🌈 AQI scale</h2>
+      <div data-scale><Skeleton h="1.2rem" /></div>
+    </section>
+
+    <section aria-labelledby="poll-h">
+      <h2 id="poll-h" class="section-h">🧪 Pollutants right now</h2>
+      <div class="pgrid" data-pollutants>
+        {Array.from({ length: 8 }).map(() => <div class="card"><Skeleton w="50%" /><Skeleton h="2rem" w="40%" /></div>)}
+      </div>
+    </section>
+  </div>
+  <script>
+    import { initHome } from '../scripts/home';
+    initHome();
+  </script>
+</Base>
+
+<style is:global>
+  .home { padding-bottom: 2rem; }
+  .hero { text-align: center; padding: 2.5rem 0 1rem; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.5); }
+  .hero .muted, .hero-time { color: rgba(255,255,255,.88); }
+  .hero .pill { color: #fff; background: rgba(10, 8, 20, .45); border-color: rgba(255,255,255,.2); }
+  .hero .skeleton { margin-inline: auto; }
+  .hero-zone { font-weight: 600; margin: 0; }
+  .hero-loc { font-size: clamp(1.8rem, 3vw + 1rem, 2.6rem); margin: .2rem 0 0; }
+  .hero-aqi { font-size: clamp(5rem, 14vw, 9rem); font-weight: 200; line-height: 1; letter-spacing: -.05em; margin: .4rem 0; }
+  .hero-cat { font-size: 1.35rem; font-weight: 650; margin: 0; display: inline-flex; gap: .5rem; align-items: center; }
+  .hero-cat .dot { width: .8rem; height: .8rem; border-radius: 50%; box-shadow: 0 0 14px currentColor; }
+  .hero-hl { font-weight: 600; margin: .4rem 0; }
+  .pill { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .4rem; align-items: center; padding: .45rem .9rem; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-rim); backdrop-filter: blur(14px); font-size: .9rem; margin: .3rem 0; text-shadow: none; }
+  .pill .sdot { width: .6rem; height: .6rem; border-radius: 50%; }
+  .correction { font-size: .82rem; margin: .3rem 0; }
+  .hero-time { font-size: .8rem; }
+  .error-box { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin: 1rem 0; border-left: 5px solid var(--neon-pink); }
+  .summary { font-size: 1.05rem; margin: 0 0 .9rem; padding-bottom: .9rem; border-bottom: 1px solid var(--glass-rim); }
+  .hours { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem .1rem .6rem; scrollbar-width: thin; }
+  .hour { flex: 0 0 4.2rem; text-align: center; padding: .5rem .2rem; border-radius: 14px; }
+  .hour.now { background: var(--glass-strong); outline: 1px solid var(--accent-2); }
+  .hour .t { font-size: .78rem; color: var(--muted); } .hour .e { font-size: 1.3rem; margin: .2rem 0; } .hour .v { font-weight: 750; }
+  .hour .b { height: 4px; border-radius: 4px; margin: .35rem .5rem 0; box-shadow: 0 0 8px currentColor; }
+  .hourly-card, .scale-card { margin-bottom: 1.2rem; }
+  .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.2rem; margin-bottom: 1.2rem; }
+  .daily .day { display: grid; grid-template-columns: 3.2rem 1.8rem 2.2rem 1fr 2.2rem; gap: .5rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--glass-rim); }
+  .daily .day:last-of-type { border-bottom: 0; }
+  .track { position: relative; height: 7px; border-radius: 7px; background: var(--glass-rim); }
+  .track .fill { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
+  .track .cur { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #000, 0 0 10px #fff; }
+  .small { font-size: .8rem; margin: .6rem 0 0; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .tile .big { font-size: 1.9rem; font-weight: 750; margin: .3rem 0; line-height: 1.1; }
+  .tile .note { font-size: .82rem; color: var(--muted); margin: 0; }
+  .tile .src { font-size: .72rem; color: var(--muted); margin-top: .35rem; }
+  .scale-bar { position: relative; height: 14px; border-radius: 14px; margin: 1rem 0 1.4rem; }
+  .scale-bar .here { position: absolute; top: -9px; width: 4px; height: 32px; border-radius: 4px; background: var(--fg); box-shadow: 0 0 12px var(--fg); }
+  .scale-bar .here span { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .75rem; font-weight: 700; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-top: 1.6rem; }
+  .chip { padding: .7rem .8rem; border-radius: 14px; border: 1px solid var(--glass-rim); }
+  .chip.active { outline: 2px solid var(--fg); }
+  .chip b { display: block; } .chip small { color: var(--muted); }
+  .section-h { font-size: 1.3rem; margin: 1.6rem 0 .8rem; }
+  .pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .pollutant .big { font-size: 1.6rem; font-weight: 750; }
+  .pollutant .unit { font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .pollutant .meta { font-size: .8rem; color: var(--muted); margin: .2rem 0 0; }
+  @media (max-width: 960px) { .bento { grid-template-columns: 1fr; } .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

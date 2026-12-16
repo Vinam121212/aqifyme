@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="picker card" aria-label="Choose a place">
+  <div class="field">
+    <label for="city">City</label>
+    <select id="city" name="city" disabled><option>Loading…</option></select>
+  </div>
+  <div class="field">
+    <label for="locality">Locality</label>
+    <select id="locality" name="locality" disabled><option>Loading…</option></select>
+  </div>
+  <div class="field search">
+    <label for="search">Search any place</label>
+    <input id="search" type="search" autocomplete="off" placeholder="e.g. Pune, Kathmandu, Paris" role="combobox"
+      aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
+    <ul id="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+  <button class="btn" type="button" id="locate" aria-label="Use my location"><Icon name="locate-fixed" /> <span>My location</span></button>
+  <div class="field">
+    <label for="scale">AQI scale</label>
+    <select id="scale"><option value="cpcb">India (CPCB)</option><option value="us">US (EPA)</option></select>
+  </div>
+  <p class="picker-status muted" id="picker-status" role="status" aria-live="polite"></p>
+</section>
+<style is:global>
+  .picker { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto auto; gap: .8rem; align-items: end; margin: 1rem 0 1.4rem; }
+  .picker .field { display: grid; gap: .3rem; min-width: 0; }
+  .picker label { font-size: .8rem; font-weight: 650; color: var(--muted); }
+  .picker select, .picker input { width: 100%; }
+  .picker .search { position: relative; }
+  #search-results { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin: .3rem 0 0; padding: .3rem; list-style: none;
+    background: var(--glass-strong); border: 1px solid var(--glass-rim); border-radius: 14px; box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+  #search-results li { padding: .55rem .7rem; border-radius: 10px; cursor: pointer; }
+  #search-results li:hover, #search-results li[aria-selected='true'] { background: var(--accent); color: #fff; }
+  #locate { white-space: nowrap; min-height: 44px; }
+  .picker-status { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: .85rem; }
+  .picker-status:empty { display: none; }
+  @media (max-width: 860px) { .picker { grid-template-columns: 1fr 1fr; } .picker .search { grid-column: 1 / -1; } }
+</style>
