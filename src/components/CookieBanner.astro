@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="cookie card" role="dialog" aria-modal="false" aria-labelledby="cookie-h" aria-describedby="cookie-p" hidden data-cookie>
+  <h2 id="cookie-h" class="cookie-h"><Icon name="cookie" /> Cookies and storage</h2>
+  <p id="cookie-p">AQIfyMe stores nothing about you by default. Allow us to remember your place, AQI scale and theme on this device?</p>
+  <div class="cookie-actions">
+    <button class="btn primary" type="button" data-consent="yes">Allow</button>
+    <button class="btn primary" type="button" data-consent="no">No thanks</button>
+    <a href="/cookies">Cookie policy</a>
+  </div>
+</div>
+<script>
+  import { getConsent, setConsent } from '../scripts/consent';
+  const box = document.querySelector<HTMLElement>('[data-cookie]')!;
+  const open = () => { box.hidden = false; box.querySelector<HTMLButtonElement>('[data-consent="yes"]')?.focus(); };
+  if (!getConsent()) box.hidden = false;
+  box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+    b.addEventListener('click', () => {
+      setConsent({ preferences: b.dataset.consent === 'yes' });
+      box.hidden = true;
+      document.dispatchEvent(new CustomEvent('aqf:consent'));
+    }));
+  document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', open));
+</script>
+<style is:global>
+  .cookie { position: fixed; z-index: 50; left: 1rem; right: 1rem; bottom: 1rem; max-width: 560px; margin-inline: auto; background: var(--glass-strong); }
+  .cookie[hidden] { display: none; }
+  .cookie-h { font-size: 1.05rem; display: flex; gap: .5rem; align-items: center; }
+  .cookie p { margin: 0 0 .9rem; }
+  .cookie-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+  .cookie-actions .btn { min-width: 8rem; justify-content: center; }
+</style>
