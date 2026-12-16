@@ -108,11 +108,8 @@ def _weather(weather: dict, now: pd.Timestamp) -> dict:
             "emoji": emoji, "text": text, "rain_chance_12h": rain, "is_day": is_day}
 
 
-def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "cpcb",
-              now: pd.Timestamp | None = None) -> dict:
-    standard, col = STANDARD[scale], COLUMN[scale]
-    local_now = now if now is not None else _utcnow().tz_convert(tz).tz_localize(None)
-
+def _load(lat: float, lon: float, tz: str, hour_now: pd.Timestamp):
+    """Fetch everything in parallel and apply station calibration. Returns (hourly, weather, pollen, stn, correction)."""
     # The four upstream calls run in parallel so the slowest one, not their sum, sets the response time.
     with ThreadPoolExecutor(max_workers=4) as pool:
         f_hourly = pool.submit(data.fetch_hourly, lat, lon, tz)
@@ -126,7 +123,6 @@ def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "c
             weather = {}
         pollen = f_pollen.result()
         stn = f_station.result()
-    hour_now = local_now.floor("h")
     correction = None
     if stn:
         hourly, calib = calibrate(hourly, stn, hour_now)
@@ -134,6 +130,16 @@ def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "c
             key = "pm2_5" if calib["ratios"].get("pm2_5") else "pm10"
             r = calib["ratios"][key]
             correction = {"pollutant": key, "direction": "under" if r > 1 else "over", "percent": int(round(abs(r - 1) * 100))}
+    return hourly, weather, pollen, stn, correction
+
+
+def build_now(lat: float, lon: float, tz: str, scale: Literal["cpcb", "us"] = "cpcb",
+              now: pd.Timestamp | None = None) -> dict:
+    standard, col = STANDARD[scale], COLUMN[scale]
+    local_now = now if now is not None else _utcnow().tz_convert(tz).tz_localize(None)
+
+    hour_now = local_now.floor("h")
+    hourly, weather, pollen, stn, correction = _load(lat, lon, tz, hour_now)
 
     past = hourly[hourly.index <= hour_now]
     future = hourly[hourly.index > hour_now]

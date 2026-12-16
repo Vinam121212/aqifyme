@@ -131,5 +131,28 @@ def station_reading(lat, lon):
 
 
 def clear_caches():
-    for fn in (fetch_hourly, fetch_weather, fetch_pollen, geocode, _waqi_nearby, _waqi_feed):
+    for fn in (fetch_hourly, fetch_weather, fetch_pollen, geocode, _waqi_nearby, _waqi_feed, fetch_city_current):
         fn.cache_clear()
+
+
+@ttl_cache(300)
+def fetch_city_current(city: str) -> pd.DataFrame:
+    """Latest reading for every tracked locality in a curated city, in one batched request (for rankings)."""
+    from .locations import CITIES, LOCATIONS, city_locations
+    names = list(city_locations(city))
+    if not names:
+        return pd.DataFrame()
+    tz = CITIES.get(city, {}).get("tz") or LOCATIONS[names[0]].get("tz", "UTC")
+    payload = _get(AQ_URL, {"latitude": ",".join(str(LOCATIONS[n]["lat"]) for n in names),
+                            "longitude": ",".join(str(LOCATIONS[n]["lon"]) for n in names),
+                            "hourly": ",".join(HOURLY_VARS), "past_days": 1, "forecast_days": 1, "timezone": tz})
+    if isinstance(payload, dict):
+        payload = [payload]
+    now = pd.Timestamp.now(tz=tz).tz_localize(None).floor("h")
+    rows = []
+    for name, item in zip(names, payload):
+        df = add_cpcb_aqi(_hourly_frame(item))
+        df = df[df.index <= now]
+        if not df.empty:
+            rows.append({"location": name, **df.iloc[-1].to_dict()})
+    return pd.DataFrame(rows)
