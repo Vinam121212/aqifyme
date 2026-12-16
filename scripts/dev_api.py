@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aqifyme import handlers  # noqa: E402
 from aqifyme.http import make_handler  # noqa: E402
 
-ROUTES = {name: make_handler(getattr(handlers, f"handle_{name}")) for name in ("places", "search", "now")}
+ROUTES = {name: make_handler(getattr(handlers, f"handle_{name}")) for name in ("places", "search", "now", "details")}
 
 
 class Router(ROUTES["now"]):

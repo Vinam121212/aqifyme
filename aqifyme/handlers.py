@@ -3,7 +3,7 @@ import logging
 import math
 import zoneinfo
 
-from . import data, summary
+from . import data, details, summary
 from .locations import CITIES, DEFAULT_CITY, city_locations
 
 log = logging.getLogger("aqifyme")
@@ -53,17 +53,43 @@ def handle_search(query):
         return _error(500, OOPS)
 
 
-def handle_now(query):
+def _place(query):
+    """(lat, lon, tz, scale) from a query, or None if any is invalid."""
     lat = _float_in(query.get("lat"), -90, 90)
     lon = _float_in(query.get("lon"), -180, 180)
     tz = query.get("tz")
     scale = query.get("scale") or "cpcb"
     if lat is None or lon is None or tz not in _TIMEZONES or scale not in summary.STANDARD:
+        return None
+    return lat, lon, tz, scale
+
+
+def handle_now(query):
+    place = _place(query)
+    if place is None:
         return _error(400, BAD)
+    lat, lon, tz, scale = place
     try:
         return 200, summary.build_now(lat, lon, tz, scale), {"Cache-Control": CACHE_OK}
     except data.UpstreamError:
         return _error(502, DOWN)
     except Exception:
         log.exception("now failed")
+        return _error(500, OOPS)
+
+
+def handle_details(query):
+    place = _place(query)
+    if place is None:
+        return _error(400, BAD)
+    city = query.get("city")
+    loc = query.get("loc")
+    if city not in CITIES or loc not in city_locations(city):   # rankings only for curated places
+        city = loc = None
+    try:
+        return 200, details.build_details(*place, city=city, locality=loc), {"Cache-Control": CACHE_OK}
+    except data.UpstreamError:
+        return _error(502, DOWN)
+    except Exception:
+        log.exception("details failed")
         return _error(500, OOPS)

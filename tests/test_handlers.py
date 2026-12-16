@@ -98,8 +98,49 @@ def test_vercel_entry_points_are_handler_classes():
     from http.server import BaseHTTPRequestHandler
 
     from conftest import ROOT
-    for name in ("places", "search", "now"):
+    for name in ("places", "search", "now", "details"):
         spec = importlib.util.spec_from_file_location(f"api_{name}", ROOT / "api" / f"{name}.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         assert isinstance(mod.handler, type) and issubclass(mod.handler, BaseHTTPRequestHandler)
+
+
+from aqifyme import details  # noqa: E402
+
+BAD_DETAILS = [{**GOOD, "lat": "abc"}, {**GOOD, "lat": "200"}, {**GOOD, "lon": "-181"}, {**GOOD, "lat": "nan"},
+               {**GOOD, "tz": "Mars/Phobos"}, {**GOOD, "scale": "xyz"}, {"lat": "1", "lon": "2"}]
+
+
+def test_details_ok(monkeypatch):
+    seen = {}
+
+    def fake(lat, lon, tz, scale, city=None, locality=None):
+        seen.update(lat=lat, lon=lon, tz=tz, scale=scale, city=city, locality=locality)
+        return {"times": []}
+    monkeypatch.setattr(details, "build_details", fake)
+    status, body, headers = handlers.handle_details({**GOOD, "city": "Delhi NCR", "loc": "Connaught Place"})
+    assert status == 200 and body == {"times": []}
+    assert seen == {"lat": 28.6315, "lon": 77.2167, "tz": "Asia/Kolkata", "scale": "cpcb",
+                    "city": "Delhi NCR", "locality": "Connaught Place"}
+    assert headers["Cache-Control"] == "public, s-maxage=300, stale-while-revalidate=600"
+
+
+@pytest.mark.parametrize("query", BAD_DETAILS)
+def test_details_bad_input(monkeypatch, query):
+    monkeypatch.setattr(details, "build_details", lambda *a, **k: pytest.fail("should not be called"))
+    status, body, headers = handlers.handle_details(query)
+    assert status == 400 and body == {"error": BAD} and headers["Cache-Control"] == "no-store"
+
+
+def test_details_unknown_city_ignored(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(details, "build_details", lambda *a, city=None, locality=None: seen.update(city=city, loc=locality) or {})
+    handlers.handle_details({**GOOD, "city": "Atlantis", "loc": "Nowhere"})
+    assert seen == {"city": None, "loc": None}
+
+
+def test_details_upstream_down(monkeypatch):
+    def boom(*a, **k):
+        raise data.UpstreamError("x")
+    monkeypatch.setattr(details, "build_details", boom)
+    assert handlers.handle_details(GOOD)[:2] == (502, {"error": DOWN})

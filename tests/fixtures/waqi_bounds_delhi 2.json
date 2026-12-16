@@ -1,0 +1,4 @@
+{"status": "ok", "data": [
+  {"uid": 2556, "lat": 28.6328, "lon": 77.2197, "aqi": "168", "station": {"name": "Connaught Place, Delhi"}},
+  {"uid": 10124, "lat": 28.5603, "lon": 77.2973, "aqi": "-", "station": {"name": "Okhla Phase-2, Delhi"}}
+], "_meta": {"hand_made": true, "note": "Shape of WAQI /map/bounds/ for tests; no token was available when recording."}}
