@@ -3,6 +3,8 @@ import { prefGet, prefSet } from './consent';
 import { fmt } from './format';
 import * as R from './render';
 import { startSky, type SkyHandle } from './sky';
+import { closePanel, hashKey, openPanel, refreshPanel, registerPanels } from './panel';
+import { buildPanel, PANEL_ORDER, type Details, type DetailState } from './panels';
 
 interface Locality { name: string; zone: string; lat: number; lon: number }
 interface City { name: string; country: string; tz: string; center: { lat: number; lon: number }; localities: Locality[] }
@@ -16,6 +18,9 @@ let current: Place | null = null;
 let scale: Scale = 'cpcb';
 let sky: SkyHandle | null = null;
 let request = 0;
+let nowData: R.Now | null = null;
+let detailState: DetailState = { status: 'loading' };
+let hashPending: string | null = null;   // #detail=<key> from the first URL, opened once the reading is in
 
 const browserTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
@@ -113,7 +118,26 @@ function fillPicker(p: Place) {
 
 function setStatus(msg: string) { $('#picker-status').textContent = msg; }
 
+function query(p: Place) {
+  return `lat=${p.lat}&lon=${p.lon}&tz=${encodeURIComponent(p.tz)}&scale=${scale}`;
+}
+
+async function loadDetails(p: Place, id: number) {
+  const extra = p.city ? `&city=${encodeURIComponent(p.city)}&loc=${encodeURIComponent(p.name)}` : '';
+  try {
+    const res = await fetch(`/api/details?${query(p)}${extra}`);
+    const body = await res.json();
+    if (id !== request) return;
+    detailState = res.ok ? { status: 'ok', data: body as Details } : { status: 'error' };
+  } catch {
+    if (id !== request) return;
+    detailState = { status: 'error' };
+  }
+  refreshPanel();
+}
+
 function clearReading(p: Place | null) {
+  nowData = null;
   if (p) $('[data-hero-place]').textContent = p.name;
   $('[data-hero-zone]').textContent = p ? `📍 ${p.zone}` : '';
   $('[data-hero-aqi]').textContent = '—';
@@ -154,16 +178,23 @@ function render(p: Place, n: R.Now) {
 async function load(p: Place) {
   current = p;
   const id = ++request;
+  closePanel();
+  detailState = { status: 'loading' };
   fillPicker(p);
   syncUrl(p);
   $('[data-hero]').setAttribute('aria-busy', 'true');
-  const url = `/api/now?lat=${p.lat}&lon=${p.lon}&tz=${encodeURIComponent(p.tz)}&scale=${scale}`;
+  const url = `/api/now?${query(p)}`;
   try {
     const res = await fetch(url);
     const body = await res.json().catch(() => ({ error: 'Something went wrong on our side. Please try again.' }));
     if (id !== request) return;
     if (!res.ok) { showError(body.error ?? 'Something went wrong on our side. Please try again.'); return; }
     render(p, body as R.Now);
+    nowData = body as R.Now;
+    loadDetails(p, id);
+    const key = hashPending;
+    hashPending = null;
+    if (key) openPanel(key);
     prefSet('aqf_place', JSON.stringify(p));
     prefSet('aqf_scale', scale);
   } catch {
@@ -261,6 +292,10 @@ export async function initHome() {
   }
   const saved = prefGet('aqf_scale');
   if (saved === 'us' || saved === 'cpcb') scale = saved;
+  hashPending = hashKey();
   wirePicker();
+  registerPanels(PANEL_ORDER, (key) => (nowData
+    ? buildPanel(key, { now: nowData, place: current?.name ?? '', details: detailState })
+    : { title: 'No reading yet', html: '<p>There is no reading to show yet. Try again in a moment.</p>', summary: '' }));
   load(placeFromUrl() ?? savedPlace() ?? defaultPlace());
 }

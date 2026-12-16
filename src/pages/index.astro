@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Sky from '../components/Sky.astro';
 import Skeleton from '../components/Skeleton.astro';
 import LocationPicker from '../components/LocationPicker.astro';
+import Panel from '../components/Panel.astro';
 ---
 <Base title="AQIfyMe">
   <Sky slot="background" />
@@ -10,7 +11,7 @@ import LocationPicker from '../components/LocationPicker.astro';
     <section class="hero" aria-labelledby="hero-place" aria-live="polite" aria-busy="true" data-hero>
       <p class="hero-zone" data-hero-zone><Skeleton w="12rem" /></p>
       <h1 class="hero-loc" id="hero-place" data-hero-place><Skeleton h="2.2rem" w="16rem" /></h1>
-      <div class="hero-aqi" data-hero-aqi><Skeleton h="6rem" w="10rem" /></div>
+      <div class="hero-aqi" data-hero-aqi data-detail="aqi" tabindex="0" role="button" aria-label="Open AQI details"><Skeleton h="6rem" w="10rem" /></div>
       <p class="hero-cat" data-hero-category><Skeleton w="9rem" /></p>
       <p class="hero-hl" data-hero-hl></p>
       <div data-hero-station></div>
@@ -22,15 +23,15 @@ import LocationPicker from '../components/LocationPicker.astro';
 
     <LocationPicker />
 
-    <section class="card glass-x hourly-card" aria-labelledby="hourly-h">
+    <section class="card glass-x hourly-card" aria-labelledby="hourly-h" data-detail="hourly" tabindex="0" role="button">
       <p class="summary" data-outlook><Skeleton /><Skeleton w="60%" /></p>
-      <h2 class="label" id="hourly-h">🕒 Hourly forecast</h2>
+      <h2 class="label" id="hourly-h">🕒 Hourly forecast <span class="more-hint">More <span class="arrow">›</span></span></h2>
       <div class="hours" data-hours tabindex="0" role="region" aria-label="Hourly AQI, next 24 hours"><Skeleton h="5.5rem" /></div>
     </section>
 
     <section class="bento" aria-label="Today's details">
-      <div class="card glass-x daily" aria-labelledby="daily-h">
-        <h2 class="label" id="daily-h">📅 Daily AQI forecast</h2>
+      <div class="card glass-x daily lift" aria-labelledby="daily-h" data-detail="daily" tabindex="0" role="button">
+        <h2 class="label" id="daily-h">📅 Daily AQI forecast <span class="more-hint">More <span class="arrow">›</span></span></h2>
         <div data-daily><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /><Skeleton h="2rem" /></div>
         <p class="muted small">Bars show each day's low → high AQI. The white dot is now.</p>
       </div>
@@ -39,8 +40,8 @@ import LocationPicker from '../components/LocationPicker.astro';
       </div>
     </section>
 
-    <section class="card glass-x scale-card" aria-labelledby="scale-h">
-      <h2 class="label" id="scale-h">🌈 AQI scale</h2>
+    <section class="card glass-x scale-card" aria-labelledby="scale-h" data-detail="scale" tabindex="0" role="button">
+      <h2 class="label" id="scale-h">🌈 AQI scale <span class="more-hint">More <span class="arrow">›</span></span></h2>
       <div data-scale><Skeleton h="1.2rem" /></div>
     </section>
 
@@ -51,6 +52,7 @@ import LocationPicker from '../components/LocationPicker.astro';
       </div>
     </section>
   </div>
+  <Panel />
   <script>
     import { initHome } from '../scripts/home';
     initHome();
@@ -65,6 +67,8 @@ import LocationPicker from '../components/LocationPicker.astro';
   .hero .skeleton { margin-inline: auto; }
   .hero-zone { font-weight: 600; margin: 0; }
   .hero-loc { font-size: clamp(1.8rem, 3vw + 1rem, 2.6rem); margin: .2rem 0 0; }
+  .hero-aqi { cursor: pointer; border-radius: 24px; display: inline-block; padding: 0 .3em; transition: transform .3s var(--ease), text-shadow .3s; }
+  .hero-aqi:hover { transform: scale(1.04); text-shadow: 0 0 40px rgba(255,255,255,.5); }
   .hero-aqi { font-size: clamp(5rem, 14vw, 9rem); font-weight: 200; line-height: 1; letter-spacing: -.05em; margin: .4rem 0; }
   .hero-cat { font-size: 1.35rem; font-weight: 650; margin: 0; display: inline-flex; gap: .5rem; align-items: center; }
   .hero-cat .dot { width: .8rem; height: .8rem; border-radius: 50%; box-shadow: 0 0 14px currentColor; }

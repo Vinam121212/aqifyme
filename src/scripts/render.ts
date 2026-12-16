@@ -93,8 +93,8 @@ export function tiles(n: Now) {
   const m = n.main_pollutant;
   const d = n.since_yesterday;
   const tile = (key: string, label: string, big: string, note: string, strip: string, src = '') =>
-    `<div class="card tile strip lift" data-tile="${key}" style="--strip:${esc(strip)}"><p class="label">${label}</p>
-      <p class="big">${big}</p><p class="note">${note}</p>${src ? `<p class="src">${src}</p>` : ''}</div>`;
+    `<div class="card tile strip lift" data-tile="${key}" data-detail="${key}" tabindex="0" role="button" style="--strip:${esc(strip)}"><p class="label">${label}</p>
+      <p class="big">${big}</p><p class="note">${note}</p>${src ? `<p class="src">${src}</p>` : ''}<span class="more-hint">More <span class="arrow">›</span></span></div>`;
   const cat = n.category.colour;
   const out = [
     tile('main', '🫁 Main pollutant', esc(m.label ?? '—'),
@@ -143,9 +143,9 @@ export function scale(n: Now) {
 }
 
 export function pollutants(n: Now) {
-  return n.pollutants.map((p) => `<div class="card pollutant lift">
+  return n.pollutants.map((p) => `<div class="card pollutant lift" data-detail="${esc(p.key)}" tabindex="0" role="button">
       <p class="label">${esc(p.label)} <span class="muted" style="text-transform:none;letter-spacing:0">${esc(p.name)}</span></p>
       <p class="big">${fmt(p.value, p.value !== null && p.value < 10 ? 1 : 0)} <span class="unit">${esc(p.unit)}</span></p>
       <p class="meta">${p.sub_index !== null ? `Sub-index ${p.sub_index}` : 'No sub-index'}${p.who && p.value !== null ? ` · ${fmt(p.value / p.who, 1)}× WHO` : ''}</p>
-    </div>`).join('');
+      <span class="more-hint">More <span class="arrow">›</span></span></div>`).join('');
 }
