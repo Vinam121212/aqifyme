@@ -1,1 +1,6 @@
-{"functions": {"api/*.py": {"maxDuration": 30}}}
+{
+  "framework": "astro",
+  "buildCommand": "astro build",
+  "outputDirectory": "dist",
+  "functions": { "api/*.py": { "maxDuration": 30 } }
+}
